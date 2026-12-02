@@ -2,7 +2,7 @@
 
 외식 프랜차이즈 본사가 **가맹점 계약 · 현장 QSC 점검 · 점주 서류 취합 · 본사 자료 배포**를 한 화면에서 관리하는 영업 시연용 데모 웹앱입니다. 모든 데이터는 가상의 샘플이며, 브라우저 `localStorage`에만 저장됩니다.
 
-- 라이브 데모: _(배포 후 기재)_
+- 라이브 데모: https://fc-manager-demo.vercel.app
 - 기술 스택: Next.js 15 (App Router) · TypeScript · Tailwind CSS
 - 화면: 데스크톱(1280×800) / 모바일(390×844) 대응
 
