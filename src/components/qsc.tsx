@@ -52,8 +52,8 @@ function StatusBadge({ status }: { status: Inspection["status"] }) {
   );
 }
 
-export function QscSection({ isOwner }: { isOwner: boolean }) {
-  const { data, ownerStore, pushToast, addInspection, setInspectionStatus } = useFc();
+export function QscSection() {
+  const { data, pushToast, addInspection, setInspectionStatus } = useFc();
   const { stores, inspections, baseDate } = data;
   const [storeId, setStoreId] = useState(stores[0]?.id ?? "");
   const [inspector, setInspector] = useState("김슬기 SV");
@@ -65,11 +65,11 @@ export function QscSection({ isOwner }: { isOwner: boolean }) {
   const fileRef = useRef<HTMLInputElement>(null);
 
   const visibleInspections = useMemo(() => {
-    const source = isOwner ? inspections.filter((inspection) => inspection.storeId === ownerStore.id) : inspections;
+    const source = inspections;
     return [...source]
       .sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1))
       .filter((inspection) => (filter === "all" ? true : inspection.status === filter));
-  }, [inspections, filter, isOwner, ownerStore.id]);
+  }, [inspections, filter]);
 
   const answered = ALL_ITEMS.filter((item) => scores[item.key] !== undefined).length;
   const previewScore = scoreOf(scores);
@@ -117,26 +117,19 @@ export function QscSection({ isOwner }: { isOwner: boolean }) {
     <div className="space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 className="text-lg font-extrabold tracking-tight text-ink-900 sm:text-xl">
-            {isOwner ? "우리 매장 점검 이력" : "QSC · SV 현장 점검"}
-          </h2>
+          <h2 className="text-lg font-extrabold tracking-tight text-ink-900 sm:text-xl">QSC · SV 현장 점검</h2>
           <p className="mt-0.5 text-[12.5px] text-ink-500">
-            {isOwner
-              ? "본사 SV가 등록한 점검 결과와 시정조치 진행 상태입니다."
-              : "모바일에서 바로 누르는 현장 점검 입력 · 저장 즉시 이력에 반영됩니다."}
+            모바일에서 바로 누르는 현장 점검 입력 · 저장 즉시 이력에 반영됩니다.
           </p>
         </div>
-        {!isOwner ? (
-          <div className="flex items-center gap-2 rounded-full border border-ink-200 bg-white px-3 py-1.5 text-[11px] font-medium text-ink-500">
-            <Icon name="calendar" className="h-3.5 w-3.5 text-ink-400" />
-            {fmtKorean(baseDate)}
-          </div>
-        ) : null}
+        <div className="flex items-center gap-2 rounded-full border border-ink-200 bg-white px-3 py-1.5 text-[11px] font-medium text-ink-500">
+          <Icon name="calendar" className="h-3.5 w-3.5 text-ink-400" />
+          {fmtKorean(baseDate)}
+        </div>
       </div>
 
-      <div className={cx("grid gap-4", !isOwner && "xl:grid-cols-12")}>
-        {!isOwner ? (
-          <Card className="xl:col-span-6">
+      <div className="grid gap-4 xl:grid-cols-12">
+        <Card className="xl:col-span-6">
             <CardHeader
               icon="clipboard"
               title="현장 점검 입력"
@@ -327,20 +320,19 @@ export function QscSection({ isOwner }: { isOwner: boolean }) {
               </p>
             </div>
           </Card>
-        ) : null}
 
-        <div className={cx("space-y-3", !isOwner && "xl:col-span-6")}>
+        <div className="space-y-3 xl:col-span-6">
           <Card>
             <CardHeader
               icon="clock"
-              title={isOwner ? "점검 이력" : "점검 이력 · 시정조치"}
+              title="점검 이력 · 시정조치"
               subtitle={`${visibleInspections.length}건`}
-              action={<Badge tone="gray">{isOwner ? ownerStore.shortName : "전체 지점"}</Badge>}
+              action={<Badge tone="gray">전체 지점</Badge>}
             />
             <div className="flex gap-1.5 overflow-x-auto px-4 pb-3">
               {(
                 [
-                  { value: "all", label: `전체 ${isOwner ? inspections.filter((i) => i.storeId === ownerStore.id).length : inspections.length}` },
+                  { value: "all", label: `전체 ${inspections.length}` },
                   { value: "action", label: "시정조치 필요" },
                   { value: "progress", label: "개선 진행" },
                   { value: "done", label: "완료" },
@@ -492,21 +484,19 @@ export function QscSection({ isOwner }: { isOwner: boolean }) {
                                 시정조치 완료 · {fmtDate(inspection.date)}
                               </Badge>
                             )}
-                            {!isOwner ? (
-                              <Button
-                                size="sm"
-                                variant="secondary"
-                                onClick={() =>
-                                  pushToast("재점검을 요청했습니다.", {
-                                    detail: `${store?.shortName ?? ""} · 담당 SV 일정에 추가(데모)`,
-                                    tone: "info",
-                                  })
-                                }
-                              >
-                                <Icon name="calendar" className="h-3.5 w-3.5" />
-                                재점검 요청
-                              </Button>
-                            ) : null}
+                            <Button
+                              size="sm"
+                              variant="secondary"
+                              onClick={() =>
+                                pushToast("재점검을 요청했습니다.", {
+                                  detail: `${store?.shortName ?? ""} · 담당 SV 일정에 추가(데모)`,
+                                  tone: "info",
+                                })
+                              }
+                            >
+                              <Icon name="calendar" className="h-3.5 w-3.5" />
+                              재점검 요청
+                            </Button>
                           </div>
                         </div>
                       ) : null}
@@ -517,22 +507,20 @@ export function QscSection({ isOwner }: { isOwner: boolean }) {
             </div>
           </Card>
 
-          {!isOwner ? (
-            <Card>
-              <div className="flex items-start gap-3 p-4">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
-                  <Icon name="spark" className="h-4 w-4" />
-                </span>
-                <div className="min-w-0">
-                  <p className="text-[12px] font-bold text-ink-800">SV 현장 팁</p>
-                  <p className="mt-1 text-[11px] leading-relaxed text-ink-500">
-                    모바일에서는 항목별 버튼이 한 줄에 배치되어 한 손으로 입력할 수 있습니다. 사진은 촬영 후 바로 첨부하고,
-                    미흡 항목이 있으면 메모에 재점검 희망일을 남겨 주세요.
-                  </p>
-                </div>
+          <Card>
+            <div className="flex items-start gap-3 p-4">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
+                <Icon name="spark" className="h-4 w-4" />
+              </span>
+              <div className="min-w-0">
+                <p className="text-[12px] font-bold text-ink-800">SV 현장 팁</p>
+                <p className="mt-1 text-[11px] leading-relaxed text-ink-500">
+                  모바일에서는 항목별 버튼이 한 줄에 배치되어 한 손으로 입력할 수 있습니다. 사진은 촬영 후 바로 첨부하고,
+                  미흡 항목이 있으면 메모에 재점검 희망일을 남겨 주세요.
+                </p>
               </div>
-            </Card>
-          ) : null}
+            </div>
+          </Card>
         </div>
       </div>
     </div>

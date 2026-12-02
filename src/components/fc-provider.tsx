@@ -5,7 +5,6 @@ import {
   useCallback,
   useContext,
   useEffect,
-  useMemo,
   useRef,
   useState,
   type ReactNode,
@@ -18,7 +17,6 @@ import {
   InspectionStatus,
   Material,
   MaterialInput,
-  Role,
   Store,
   StoreInput,
 } from "@/lib/types";
@@ -38,11 +36,6 @@ export interface ToastItem {
 interface FcContextValue {
   ready: boolean;
   data: AppState;
-  role: Role;
-  setRole: (role: Role) => void;
-  ownerStoreId: string;
-  setOwnerStoreId: (id: string) => void;
-  ownerStore: Store;
   toasts: ToastItem[];
   pushToast: (message: string, options?: { detail?: string; tone?: ToastTone }) => void;
   dismissToast: (id: string) => void;
@@ -74,8 +67,6 @@ function isAppState(value: unknown): value is AppState {
 export function FcProvider({ children }: { children: ReactNode }) {
   const [data, setData] = useState<AppState>(() => buildSeed());
   const [ready, setReady] = useState(false);
-  const [role, setRoleState] = useState<Role>("hq");
-  const [ownerStoreId, setOwnerStoreIdState] = useState("chilgok");
   const [toasts, setToasts] = useState<ToastItem[]>([]);
   const timers = useRef<Record<string, ReturnType<typeof setTimeout>>>({});
 
@@ -92,8 +83,6 @@ export function FcProvider({ children }: { children: ReactNode }) {
     }
     if (next) {
       setData(next);
-      const exists = next.stores.some((store) => store.id === "chilgok");
-      setOwnerStoreIdState(exists ? "chilgok" : (next.stores[0]?.id ?? "chilgok"));
     }
     setReady(true);
   }, []);
@@ -269,34 +258,14 @@ export function FcProvider({ children }: { children: ReactNode }) {
 
   const resetDemo = useCallback(() => {
     setData(buildSeed(todayISO()));
-    setRoleState("hq");
-    setOwnerStoreIdState("chilgok");
     pushToast("데모 데이터를 초기 상태로 되돌렸습니다.", { tone: "info" });
   }, [pushToast]);
 
-  const setRole = useCallback((next: Role) => {
-    setRoleState(next);
-  }, []);
-
-  const setOwnerStoreId = useCallback((id: string) => {
-    setOwnerStoreIdState(id);
-  }, []);
-
   const storeById = useCallback((id: string) => data.stores.find((store) => store.id === id), [data.stores]);
-
-  const ownerStore = useMemo(
-    () => data.stores.find((store) => store.id === ownerStoreId) ?? data.stores[0],
-    [data.stores, ownerStoreId],
-  );
 
   const value: FcContextValue = {
     ready,
     data,
-    role,
-    setRole,
-    ownerStoreId,
-    setOwnerStoreId,
-    ownerStore,
     toasts,
     pushToast,
     dismissToast,

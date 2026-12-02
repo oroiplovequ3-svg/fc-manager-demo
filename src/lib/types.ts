@@ -2,8 +2,6 @@ export type DocKey = "health" | "business" | "fire" | "edu";
 
 export type DocStatus = "done" | "expiring" | "missing";
 
-export type Role = "hq" | "owner";
-
 export type SectionKey = "dashboard" | "stores" | "qsc" | "docs";
 
 export type DocSubTab = "matrix" | "library";

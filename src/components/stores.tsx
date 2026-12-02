@@ -110,13 +110,11 @@ export function ContractPaper({ store, className }: { store: Store; className?: 
 export function StoresSection({
   selectedId,
   onSelect,
-  isOwner,
 }: {
   selectedId: string | null;
   onSelect: (id: string | null) => void;
-  isOwner: boolean;
 }) {
-  const { data, pushToast, addStore, renewContract, setDisclosure, ownerStore } = useFc();
+  const { data, pushToast, addStore, renewContract, setDisclosure } = useFc();
   const { stores, baseDate } = data;
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<Filter>("all");
@@ -222,65 +220,6 @@ export function StoresSection({
     anchor.remove();
     URL.revokeObjectURL(url);
     pushToast("가맹점 계약 대장을 CSV로 내려받았습니다.", { detail: `${filtered.length}개 지점`, tone: "info" });
-  }
-
-  /* 가맹점주 모드 — 내 계약 정보만 */
-  if (isOwner) {
-    return (
-      <div className="space-y-4">
-        <Card>
-          <CardHeader
-            icon="store"
-            title={ownerStore.name}
-            subtitle={`${ownerStore.owner} 점주 · ${ownerStore.phone}`}
-            action={<Badge tone={contractState(ownerStore, baseDate).tone} dot>{contractState(ownerStore, baseDate).label}</Badge>}
-          />
-          <div className="grid gap-4 px-5 pb-5 lg:grid-cols-12">
-            <div className="lg:col-span-5">
-              <dl className="divide-y divide-ink-100">
-                <InfoRow label="주소" value={ownerStore.address} />
-                <InfoRow label="영업지역" value={ownerStore.area} />
-                <InfoRow label="개점일" value={fmtDate(ownerStore.openedAt)} />
-                <InfoRow label="계약 기간" value={`${fmtDate(ownerStore.contractStart)} ~ ${fmtDate(ownerStore.contractEnd)}`} />
-                <InfoRow label="남은 기간" value={ddayLabel(ownerStore.contractEnd, baseDate)} strong />
-                <InfoRow label="로열티" value={`월 매출의 ${ownerStore.royaltyRate.toFixed(1)}%`} />
-                <InfoRow label="물류 마진" value={`${ownerStore.logisticsRate.toFixed(1)}%`} />
-                <InfoRow label="월 평균 매출" value={compactWon(ownerStore.monthlySales)} />
-              </dl>
-              <div className="mt-3 flex flex-wrap gap-2">
-                <Badge tone={ownerStore.contract.signed ? "green" : "red"} dot>
-                  계약서 원본 {ownerStore.contract.signed ? "보관" : "미보관"}
-                </Badge>
-                <Badge tone={ownerStore.contract.disclosure ? "green" : "amber"} dot>
-                  정보공개서 {ownerStore.contract.disclosure ? "교부 확인" : "미확인"}
-                </Badge>
-              </div>
-            </div>
-            <div className="lg:col-span-7">
-              <ContractPaper store={ownerStore} />
-              <div className="mt-2 flex gap-2">
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  onClick={() => pushToast("계약서 PDF 다운로드를 요청했습니다.", { detail: "데모에서는 파일이 제공되지 않습니다.", tone: "info" })}
-                >
-                  <Icon name="download" className="h-3.5 w-3.5" />
-                  계약서 PDF
-                </Button>
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  onClick={() => pushToast("정보공개서를 다시 받았습니다.", { detail: "교부 확인 일시가 기록됩니다.", tone: "success" })}
-                >
-                  <Icon name="doc" className="h-3.5 w-3.5" />
-                  정보공개서 수령
-                </Button>
-              </div>
-            </div>
-          </div>
-        </Card>
-      </div>
-    );
   }
 
   return (

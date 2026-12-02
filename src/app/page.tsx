@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { FcProvider, useFc } from "@/components/fc-provider";
 import { Shell } from "@/components/shell";
-import { Dashboard, OwnerDashboard } from "@/components/dashboard";
+import { Dashboard } from "@/components/dashboard";
 import { StoresSection } from "@/components/stores";
 import { QscSection } from "@/components/qsc";
 import { DocsSection } from "@/components/docs";
@@ -27,14 +27,12 @@ function LoadingScreen() {
 }
 
 function Workspace() {
-  const { ready, role, setOwnerStoreId, data, ownerStoreId } = useFc();
+  const { ready } = useFc();
   const [section, setSection] = useState<SectionKey>("dashboard");
   const [selectedStore, setSelectedStore] = useState<string | null>(null);
   const [docTab, setDocTab] = useState<DocSubTab>("matrix");
 
   if (!ready) return <LoadingScreen />;
-
-  const isOwner = role === "owner";
 
   const navigate = (next: SectionKey) => {
     setSection(next);
@@ -54,30 +52,16 @@ function Workspace() {
   return (
     <Shell section={section} onSection={navigate}>
       {section === "dashboard" ? (
-        isOwner ? (
-          <OwnerDashboard onSection={navigate} onOpenDocTab={openDocTab} />
-        ) : (
-          <Dashboard onSection={navigate} onOpenStore={openStore} onOpenDocTab={openDocTab} />
-        )
+        <Dashboard onSection={navigate} onOpenStore={openStore} onOpenDocTab={openDocTab} />
       ) : null}
 
       {section === "stores" ? (
-        <StoresSection
-          selectedId={isOwner ? ownerStoreId : selectedStore}
-          onSelect={(id) => {
-            if (isOwner) {
-              if (id) setOwnerStoreId(id);
-              return;
-            }
-            setSelectedStore(id);
-          }}
-          isOwner={isOwner}
-        />
+        <StoresSection selectedId={selectedStore} onSelect={setSelectedStore} />
       ) : null}
 
-      {section === "qsc" ? <QscSection isOwner={isOwner} /> : null}
+      {section === "qsc" ? <QscSection /> : null}
 
-      {section === "docs" ? <DocsSection tab={docTab} onTab={setDocTab} isOwner={isOwner} /> : null}
+      {section === "docs" ? <DocsSection tab={docTab} onTab={setDocTab} /> : null}
 
       <footer className="mt-8 flex flex-col items-center justify-between gap-2 border-t border-ink-200/70 pt-4 text-[10.5px] text-ink-400 sm:flex-row">
         <p>

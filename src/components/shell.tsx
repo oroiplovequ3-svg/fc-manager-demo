@@ -2,41 +2,33 @@
 
 import { useState, type ReactNode } from "react";
 import { useFc } from "@/components/fc-provider";
-import { Button, Icon, Modal, Segmented, cx } from "@/components/ui";
+import { Button, Icon, Modal, cx } from "@/components/ui";
 import { fmtKorean } from "@/lib/seed";
 import type { SectionKey } from "@/lib/types";
 
-export const NAV_ITEMS: { key: SectionKey; label: string; short: string; icon: string; ownerLabel: string }[] = [
-  { key: "dashboard", label: "대시보드", short: "홈", icon: "grid", ownerLabel: "내 매장" },
-  { key: "stores", label: "가맹점 · 계약", short: "가맹점", icon: "store", ownerLabel: "계약 정보" },
-  { key: "qsc", label: "QSC 점검", short: "점검", icon: "clipboard", ownerLabel: "점검 결과" },
-  { key: "docs", label: "자료 취합 · 자료실", short: "자료실", icon: "folder", ownerLabel: "서류 · 공문" },
+export const NAV_ITEMS: { key: SectionKey; label: string; short: string; icon: string }[] = [
+  { key: "dashboard", label: "대시보드", short: "홈", icon: "grid" },
+  { key: "stores", label: "가맹점 · 계약", short: "가맹점", icon: "store" },
+  { key: "qsc", label: "QSC 점검", short: "점검", icon: "clipboard" },
+  { key: "docs", label: "자료 취합 · 자료실", short: "자료실", icon: "folder" },
 ];
 
-const SECTION_TITLES: Record<SectionKey, { title: string; sub: string; ownerTitle: string; ownerSub: string }> = {
+const SECTION_TITLES: Record<SectionKey, { title: string; sub: string }> = {
   dashboard: {
     title: "본사 운영 대시보드",
     sub: "계약·점검·서류 현황을 한눈에 확인합니다",
-    ownerTitle: "내 매장 현황",
-    ownerSub: "계약·서류·공문 진행 상황을 확인합니다",
   },
   stores: {
     title: "가맹점 · 계약 대장",
     sub: "지점 정보와 계약서·정보공개서 보관 상태를 관리합니다",
-    ownerTitle: "내 계약 정보",
-    ownerSub: "계약 조건과 보관 서류를 확인합니다",
   },
   qsc: {
     title: "QSC · SV 현장 점검",
     sub: "모바일 현장 점검 입력과 시정조치를 관리합니다",
-    ownerTitle: "점검 결과",
-    ownerSub: "우리 매장의 최근 점검과 시정사항입니다",
   },
   docs: {
     title: "자료 취합 · 본사 자료실",
     sub: "점주 필수 서류와 본사 배포 자료 열람 현황을 관리합니다",
-    ownerTitle: "서류 · 공문",
-    ownerSub: "제출 서류와 본사 공문을 확인합니다",
   },
 };
 
@@ -104,45 +96,9 @@ export function Shell({
   onSection: (section: SectionKey) => void;
   children: ReactNode;
 }) {
-  const { role, setRole, data, ownerStore, ownerStoreId, setOwnerStoreId, resetDemo } = useFc();
+  const { data, resetDemo } = useFc();
   const [resetOpen, setResetOpen] = useState(false);
-  const isOwner = role === "owner";
   const meta = SECTION_TITLES[section];
-
-  const roleSwitcher = (
-    <div className="flex items-center gap-2">
-      {isOwner ? (
-        <div className="relative hidden sm:block">
-          <select
-            aria-label="내 매장 선택"
-            value={ownerStoreId}
-            onChange={(event) => setOwnerStoreId(event.target.value)}
-            className="h-8 appearance-none rounded-lg border border-ink-200 bg-white pl-8 pr-7 text-xs font-semibold text-ink-800 focus:border-brand-500 focus:outline-none"
-          >
-            {data.stores.map((store) => (
-              <option key={store.id} value={store.id}>
-                {store.shortName}
-              </option>
-            ))}
-          </select>
-          <Icon name="store" className="pointer-events-none absolute left-2 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-ink-400" />
-          <Icon
-            name="chevronDown"
-            className="pointer-events-none absolute right-1.5 top-1/2 h-3 w-3 -translate-y-1/2 text-ink-400"
-          />
-        </div>
-      ) : null}
-      <Segmented
-        size="sm"
-        value={role}
-        onChange={(next) => setRole(next)}
-        options={[
-          { value: "hq", label: "본사 관리자", icon: "building" },
-          { value: "owner", label: "가맹점주", icon: "store" },
-        ]}
-      />
-    </div>
-  );
 
   return (
     <div className="min-h-screen lg:flex">
@@ -153,7 +109,7 @@ export function Shell({
 
         <nav className="mt-8 flex flex-col gap-1">
           <p className="mb-1 px-2.5 text-[10px] font-bold uppercase tracking-[0.16em] text-white/30">
-            {isOwner ? "My Store" : "Workspace"}
+            Workspace
           </p>
           {NAV_ITEMS.map((item) => {
             const active = item.key === section;
@@ -174,8 +130,8 @@ export function Shell({
                   )}
                 />
                 <Icon name={item.icon} className={cx("h-[18px] w-[18px]", active ? "text-brand-400" : "text-white/40")} />
-                {isOwner ? item.ownerLabel : item.label}
-                {item.key === "qsc" && !isOwner ? (
+                {item.label}
+                {item.key === "qsc" ? (
                   <span className="ml-auto rounded-full bg-brand-500/20 px-1.5 py-0.5 text-[10px] font-bold text-brand-300">
                     2
                   </span>
@@ -225,13 +181,13 @@ export function Shell({
               <div className="hidden min-w-0 sm:block">
                 <div className="flex items-center gap-2">
                   <h1 className="truncate text-[17px] font-bold tracking-tight text-ink-900">
-                    {isOwner ? meta.ownerTitle : meta.title}
+                    {meta.title}
                   </h1>
                   <span className="hidden rounded-md bg-ink-100 px-1.5 py-0.5 text-[10px] font-bold text-ink-500 xl:inline">
                     DEMO
                   </span>
                 </div>
-                <p className="truncate text-[11px] text-ink-500">{isOwner ? meta.ownerSub : meta.sub}</p>
+                <p className="truncate text-[11px] text-ink-500">{meta.sub}</p>
               </div>
             </div>
 
@@ -241,7 +197,6 @@ export function Shell({
                 기준일 {fmtKorean(data.baseDate)}
               </div>
               <div className="hidden h-6 w-px bg-ink-200 md:block" />
-              {roleSwitcher}
               <button
                 type="button"
                 className="relative flex h-9 w-9 items-center justify-center rounded-full border border-ink-200 bg-white text-ink-500 transition hover:bg-ink-50"
@@ -254,30 +209,6 @@ export function Shell({
             </div>
           </div>
 
-          {isOwner ? (
-            <div className="flex items-center justify-between gap-2 border-t border-ink-100 bg-brand-50/70 px-4 py-2 sm:px-6 lg:px-8">
-              <div className="flex min-w-0 items-center gap-2 text-[12px] text-brand-900">
-                <Icon name="store" className="h-3.5 w-3.5 shrink-0" />
-                <span className="truncate">
-                  <b className="font-bold">{ownerStore?.shortName}</b> · {ownerStore?.owner} 점주 · 가맹점주 모드로 보는 중
-                </span>
-              </div>
-              <div className="sm:hidden">
-                <select
-                  aria-label="내 매장 선택"
-                  value={ownerStoreId}
-                  onChange={(event) => setOwnerStoreId(event.target.value)}
-                  className="h-7 rounded-lg border border-brand-200 bg-white px-2 text-[11px] font-semibold text-brand-800"
-                >
-                  {data.stores.map((store) => (
-                    <option key={store.id} value={store.id}>
-                      {store.shortName}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            </div>
-          ) : null}
         </header>
 
         <main className="mx-auto w-full max-w-[1440px] flex-1 px-4 pb-28 pt-5 sm:px-6 sm:pt-7 lg:px-8 lg:pb-12">{children}</main>
