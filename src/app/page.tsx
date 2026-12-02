@@ -34,19 +34,24 @@ function Workspace() {
 
   if (!ready) return <LoadingScreen />;
 
+  const scrollTop = () => window.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior });
+
   const navigate = (next: SectionKey) => {
     setSection(next);
     if (next !== "stores") setSelectedStore(null);
+    scrollTop();
   };
 
   const openStore = (storeId: string) => {
     setSelectedStore(storeId);
     setSection("stores");
+    scrollTop();
   };
 
   const openDocTab = (tab: DocSubTab) => {
     setDocTab(tab);
     setSection("docs");
+    scrollTop();
   };
 
   return (
